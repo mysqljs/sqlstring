@@ -80,6 +80,12 @@ Different value types are escaped differently, here is how:
 * Numbers are left untouched
 * Booleans are converted to `true` / `false`
 * Date objects are converted to `'YYYY-mm-dd HH:ii:ss'` strings
+* `Temporal.Instant` and `Temporal.ZonedDateTime` are treated as absolute times
+  and converted to `'YYYY-mm-dd HH:ii:ss.sss'` strings, honoring the `timeZone`
+  option just like `Date`
+* `Temporal.PlainDateTime`, `Temporal.PlainDate` and `Temporal.PlainTime` are
+  wall-clock values and are converted verbatim to `DATETIME` / `DATE` / `TIME`
+  literals, ignoring `timeZone`
 * Buffers are converted to hex strings, e.g. `X'0fa5'`
 * Strings are safely escaped
 * Arrays are turned into list, e.g. `['a', 'b']` turns into `'a', 'b'`

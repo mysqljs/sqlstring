@@ -1,3 +1,5 @@
+/* global Temporal */
+
 var assert    = require('assert');
 var SqlString = require('../../');
 var test      = require('utest');
@@ -229,6 +231,56 @@ test('SqlString.escape', {
     var string   = SqlString.escape(date);
 
     assert.strictEqual(string, "'" + expected + "'");
+  },
+
+  'Temporal.Instant is escaped like a Date': function() {
+    if (typeof Temporal === 'undefined') return;
+    var expected = '2012-05-07 11:42:03.002';
+    var instant  = Temporal.Instant.from('2012-05-07T11:42:03.002Z');
+    var string   = SqlString.escape(instant, false, 'Z');
+
+    assert.strictEqual(string, "'" + expected + "'");
+  },
+
+  'Temporal.Instant honors the time zone argument': function() {
+    if (typeof Temporal === 'undefined') return;
+    var expected = '2012-05-07 13:42:03.002';
+    var instant  = Temporal.Instant.from('2012-05-07T11:42:03.002Z');
+    var string   = SqlString.escape(instant, false, '+0200');
+
+    assert.strictEqual(string, "'" + expected + "'");
+  },
+
+  'Temporal.ZonedDateTime is escaped as an absolute time': function() {
+    if (typeof Temporal === 'undefined') return;
+    var expected = '2012-05-07 11:42:03.002';
+    var zoned    = Temporal.Instant.from('2012-05-07T11:42:03.002Z').toZonedDateTimeISO('+02:00');
+    var string   = SqlString.escape(zoned, false, 'Z');
+
+    assert.strictEqual(string, "'" + expected + "'");
+  },
+
+  'Temporal.PlainDateTime is escaped ignoring the time zone': function() {
+    if (typeof Temporal === 'undefined') return;
+    var expected = '2012-05-07 11:42:03.002';
+    var plain    = Temporal.PlainDateTime.from('2012-05-07T11:42:03.002');
+    var string   = SqlString.escape(plain, false, '+0200');
+
+    assert.strictEqual(string, "'" + expected + "'");
+  },
+
+  'Temporal.PlainDate is escaped as a DATE literal': function() {
+    if (typeof Temporal === 'undefined') return;
+    var string = SqlString.escape(Temporal.PlainDate.from('2012-05-07'));
+
+    assert.strictEqual(string, "'2012-05-07'");
+  },
+
+  'Temporal.PlainTime is escaped as a TIME literal': function() {
+    if (typeof Temporal === 'undefined') return;
+    var string = SqlString.escape(Temporal.PlainTime.from('11:42:03'));
+
+    assert.strictEqual(string, "'11:42:03'");
   },
 
   'buffers are converted to hex': function() {
